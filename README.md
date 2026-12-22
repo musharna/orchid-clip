@@ -18,22 +18,26 @@ Orchid image data are highly imbalanced: a few cultivated genera account for mos
 
 ## Training data
 
-The model was trained on 1.14M images across 5,124 species (at least 3 images per species, after WCVP synonym merging and a cosine-similarity quality filter), using an inverse-square-root class-frequency sampler.
+The model was trained on 1.12M images across 5,124 species (at least 3 images per species, after WCVP synonym merging and a cosine-similarity quality filter), using an inverse-square-root class-frequency sampler.
 
 The photos come from iNaturalist (research-grade), OrchidRoots, Tree of Life / EOL, IOSPE, Kew POWO, the Atlas of Living Australia, Flickr, Wikimedia Commons and the Smithsonian. They are not included in this repository or redistributed, and each keeps its owner's license: roughly 70% CC BY-NC, 13% CC BY or BY-SA, 8% all rights reserved, 8% with no stated license and 2% CC0 (measured on the 1.48M-photo candidate pool before quality filtering). The MIT license below covers the code and weights only. Photographers or site owners who want their photos left out of future training can [open an issue](https://github.com/musharna/orchid-clip/issues).
 
 ## Results
 
-**Closed-set benchmark.** Each holdout image is ranked (image to text) against the 547 species present in the holdout. The holdout is the first 4,000 images of a 2% hash-partitioned bucket (`md5(source_id)`). It is not stratified or class-balanced, so it keeps the imbalance of the source data.
+**Closed-set benchmark.** Each holdout image is ranked (image to text) against the 547 species present in the holdout. The holdout is the first 4,000 images of a 2% hash-partitioned bucket (`md5(source_id)`). It is not stratified or class-balanced: _Ophrys_ is 2,754 of the 4,000, far above its share of the full bucket.
 
 | model          | top-1 (per image) | top-1 (per genus) | top-5 | genus top-1 |
 | -------------- | ----------------- | ----------------- | ----- | ----------- |
-| BioCLIP 2      | 0.873             | 0.768             | 0.978 | 0.992       |
+| BioCLIP 2      | 0.710             | 0.471             | 0.877 | 0.964       |
 | orchid-clip-v8 | 0.911             | 0.844             | 0.986 | 0.991       |
 
-Both columns come from the same run. The per-image gain is +3.8 percentage points (pp), and the per-genus gain is +7.6 pp. The two differ because _Ophrys_ makes up 2,754 of the 4,000 images and gains the least (+2.8 pp), so it dominates the per-image mean but counts once in the per-genus mean. The per-genus column averages over the 14 genera with at least 20 holdout images (3,937 of 4,000 images).
+_Corrected 2026-12-22: the BioCLIP 2 numbers here were those of an earlier fine-tune, orchid-clip-v7, by mistake. The v8 numbers have not changed._
 
-The gains are uneven. The largest are in genera with few holdout images (for example _Lepanthes_ +27.5 pp on 40 images, _Stelis_ +24.0 pp on 25 images), so they are estimated on small samples. Three genera get worse: _Cymbidium_ (−6.0 pp), _Laelia_ (−4.2 pp) and _Encyclia_ (−1.0 pp). Genus accuracy is unchanged (0.992 vs 0.991).
+The per-genus column averages over the 14 genera with at least 20 holdout images (3,937 of 4,000 images). _Ophrys_ makes up 2,754 of the 4,000 images and has the smallest gap (+12.0 pp), so it dominates the per-image mean but counts once in the per-genus mean. v8 is ahead in all 14 genera; the largest gap, +62.5 pp in _Lepanthes_, is on 40 images.
+
+These gaps are generous to v8. Both models were scored with 7 orchid prompts, and BioCLIP 2 does better with its own training caption, "a photo of {name}."; 422 photos carry a name that WCVP treats as a synonym; and about 2,500 of the 4,000 photos have another photo of the same iNaturalist observation in the training pool. On the 1,488 photos with no shared observation (rebuilt list, accepted names), the gap is +4.3 pp per image (95% interval +1.3 to +7.9) and 0.603 → 0.720 per genus with BioCLIP 2's own caption, and +8.7 pp (+5.1 to +13.8) and 0.525 → 0.725 with OpenAI's 80 CLIP prompts.
+
+**Later photos.** On 1,439 iNaturalist photos posted after training, ranked by similarity to reference photos of 25,284 species, species top-1 is 0.627 for BioCLIP 2 and 0.673 for v8. The [model card](https://huggingface.co/musharna/orchid-clip-v8) has the full table, including names only, where v8 rarely names a species it was not trained on.
 
 ## How the demo decides
 

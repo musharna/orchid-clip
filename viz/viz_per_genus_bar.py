@@ -3,7 +3,7 @@
 Numbers are hard-coded in ROWS below, copied from the output of
 ``eval/eval_bioclip_vs_orchid_clip.py`` on the 4,000-image holdout (not
 included in this repo).
-Grouped horizontal bars sorted by long-tail delta; hover reads off n, both
+Grouped horizontal bars sorted by delta; hover reads off n, both
 accuracies, and Δ. Plotly.js from the CDN; self-contained, iframe-embeddable.
 
     python3 viz/viz_per_genus_bar.py \
@@ -17,20 +17,20 @@ import os
 
 # (genus, n, v8_top1, bioclip2_top1) from the 4,000-image, 547-species holdout.
 ROWS = [
-    ("Lepanthes", 40, 0.800, 0.525),
-    ("Stelis", 25, 0.640, 0.400),
-    ("Bulbophyllum", 41, 0.732, 0.585),
-    ("Maxillaria", 94, 0.787, 0.649),
-    ("Pleurothallis", 100, 0.800, 0.690),
-    ("Habenaria", 232, 0.922, 0.845),
-    ("Masdevallia", 64, 0.859, 0.781),
-    ("Oncidium", 57, 0.860, 0.825),
-    ("Prosthechea", 145, 0.890, 0.855),
-    ("Ophrys", 2754, 0.933, 0.905),
-    ("Dendrobium", 161, 0.919, 0.907),
-    ("Encyclia", 101, 0.832, 0.842),
-    ("Cymbidium", 99, 0.879, 0.939),
-    ("Laelia", 24, 0.958, 1.000),
+    ("Lepanthes", 40, 0.800, 0.175),
+    ("Masdevallia", 64, 0.859, 0.328),
+    ("Pleurothallis", 100, 0.800, 0.270),
+    ("Oncidium", 57, 0.860, 0.386),
+    ("Stelis", 25, 0.640, 0.200),
+    ("Habenaria", 232, 0.922, 0.530),
+    ("Bulbophyllum", 41, 0.732, 0.341),
+    ("Prosthechea", 145, 0.890, 0.538),
+    ("Maxillaria", 94, 0.787, 0.436),
+    ("Encyclia", 101, 0.832, 0.485),
+    ("Dendrobium", 161, 0.919, 0.646),
+    ("Cymbidium", 99, 0.879, 0.657),
+    ("Laelia", 24, 0.958, 0.792),
+    ("Ophrys", 2754, 0.933, 0.813),
 ]
 
 
@@ -85,8 +85,8 @@ def main() -> None:
         title={
             "text": (
                 "Per-genus top-1 accuracy — orchid-clip-v8 vs BioCLIP 2"
-                "<br><sup>sorted by long-tail Δ; lift concentrates on the "
-                "smallest, longest-tailed Pleurothallidinae genera</sup>"
+                "<br><sup>sorted by Δ; species names written with the orchid "
+                "prompts v8 was trained on</sup>"
             ),
             "font": {"size": 15},
             "x": 0.02,
